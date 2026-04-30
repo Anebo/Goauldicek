@@ -1,1 +1,742 @@
 
+<!DOCTYPE html>
+
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>České Jmeniny - Slot Machine</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Crimson+Pro:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #f5f0e8;
+    --parchment: #ede4d0;
+    --ink: #1a1208;
+    --burgundy: #7a1c2e;
+    --gold: #c9a84c;
+    --rose: #d4607a;
+    --blue: #2c4a7c;
+    --border: #c8b89a;
+    --light-text: #8a7a60;
+  }
+
+- { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+background: var(–cream);
+color: var(–ink);
+font-family: ‘Crimson Pro’, Georgia, serif;
+min-height: 100vh;
+background-image:
+radial-gradient(ellipse at 20% 10%, rgba(201,168,76,0.08) 0%, transparent 50%),
+radial-gradient(ellipse at 80% 90%, rgba(122,28,46,0.06) 0%, transparent 50%);
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+padding: 2rem 1rem;
+}
+
+header {
+text-align: center;
+margin-bottom: 3rem;
+animation: fadeInDown 0.8s ease-out;
+}
+
+@keyframes fadeInDown {
+from { opacity: 0; transform: translateY(-30px); }
+to { opacity: 1; transform: translateY(0); }
+}
+
+.subtitle {
+font-size: 0.75rem;
+letter-spacing: 0.35em;
+text-transform: uppercase;
+color: var(–gold);
+margin-bottom: 0.6rem;
+}
+
+h1 {
+font-family: ‘Playfair Display’, serif;
+font-size: clamp(2rem, 6vw, 3.5rem);
+font-weight: 700;
+color: var(–ink);
+line-height: 1.1;
+margin-bottom: 0.3rem;
+}
+
+h1 em {
+font-style: italic;
+color: var(–burgundy);
+}
+
+.tagline {
+font-size: 0.95rem;
+color: var(–light-text);
+font-style: italic;
+}
+
+/* Machine frame */
+.machine {
+position: relative;
+width: 100%;
+max-width: 600px;
+margin: 2rem auto;
+animation: slideUp 0.8s ease-out 0.2s both;
+}
+
+@keyframes slideUp {
+from { opacity: 0; transform: translateY(40px); }
+to { opacity: 1; transform: translateY(0); }
+}
+
+.machine-outer {
+background: linear-gradient(135deg, #2e2010 0%, #1a1208 100%);
+border: 12px solid #3d3020;
+border-radius: 8px;
+padding: 2rem;
+box-shadow:
+0 20px 60px rgba(0,0,0,0.4),
+inset 0 1px 0 rgba(255,255,255,0.1);
+position: relative;
+}
+
+.machine-outer::before {
+content: ‘’;
+position: absolute;
+top: 0; left: 0; right: 0; bottom: 0;
+border-radius: 8px;
+background:
+radial-gradient(ellipse at 20% 20%, rgba(255,255,255,0.05) 0%, transparent 50%);
+pointer-events: none;
+}
+
+/* Display area */
+.display {
+background: linear-gradient(180deg, #1a1208 0%, #2e2010 100%);
+border: 3px solid var(–gold);
+border-radius: 4px;
+padding: 2rem;
+margin-bottom: 2rem;
+position: relative;
+overflow: hidden;
+box-shadow: inset 0 4px 12px rgba(0,0,0,0.5), 0 0 20px rgba(201,168,76,0.2);
+}
+
+.display::before {
+content: ‘’;
+position: absolute;
+top: 0; left: 0; right: 0; bottom: 0;
+background: linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.3) 100%);
+pointer-events: none;
+}
+
+.slot-container {
+display: flex;
+gap: 1.2rem;
+justify-content: center;
+margin-bottom: 1.5rem;
+perspective: 1200px;
+}
+
+.slot {
+position: relative;
+width: 100px;
+height: 120px;
+background: rgba(0,0,0,0.8);
+border: 2px solid var(–gold);
+border-radius: 4px;
+overflow: hidden;
+box-shadow:
+inset 0 0 10px rgba(0,0,0,0.6),
+0 0 20px rgba(201,168,76,0.3);
+}
+
+.slot-reel {
+position: absolute;
+top: 0;
+left: 0;
+right: 0;
+width: 100%;
+display: flex;
+flex-direction: column;
+justify-content: flex-start;
+}
+
+.slot-item {
+width: 100%;
+height: 120px;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 2rem;
+color: var(–gold);
+text-shadow: 0 0 10px rgba(201,168,76,0.5);
+flex-shrink: 0;
+}
+
+.slot.spinning .slot-reel {
+animation: spin-reel 0.1s linear infinite;
+}
+
+@keyframes spin-reel {
+to { transform: translateY(-120px); }
+}
+
+.slot-window {
+position: absolute;
+top: 0;
+left: 0;
+right: 0;
+bottom: 0;
+background: linear-gradient(180deg, rgba(0,0,0,0.4) 0%, transparent 50%, rgba(0,0,0,0.6) 100%);
+pointer-events: none;
+border-radius: 3px;
+box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+}
+
+/* Info display */
+.info-box {
+background: rgba(201,168,76,0.08);
+border: 1px solid var(–gold);
+border-radius: 4px;
+padding: 1rem;
+text-align: center;
+margin-bottom: 1rem;
+}
+
+.info-label {
+font-size: 0.8rem;
+letter-spacing: 0.1em;
+text-transform: uppercase;
+color: var(–gold);
+margin-bottom: 0.3rem;
+}
+
+.info-value {
+font-family: ‘Playfair Display’, serif;
+font-size: 1.4rem;
+color: var(–ink);
+}
+
+/* Controls */
+.controls {
+display: flex;
+gap: 1rem;
+justify-content: center;
+margin-top: 2rem;
+}
+
+button {
+font-family: ‘Crimson Pro’, serif;
+padding: 0.9rem 2.5rem;
+font-size: 1rem;
+border: none;
+border-radius: 4px;
+cursor: pointer;
+transition: all 0.3s;
+letter-spacing: 0.05em;
+font-weight: 600;
+}
+
+.spin-btn {
+background: linear-gradient(135deg, var(–gold) 0%, #b89a3a 100%);
+color: var(–ink);
+box-shadow: 0 4px 12px rgba(201,168,76,0.3);
+text-transform: uppercase;
+}
+
+.spin-btn:hover:not(:disabled) {
+transform: translateY(-2px);
+box-shadow: 0 6px 16px rgba(201,168,76,0.4);
+}
+
+.spin-btn:active:not(:disabled) {
+transform: translateY(0);
+}
+
+.spin-btn:disabled {
+opacity: 0.6;
+cursor: not-allowed;
+}
+
+.info-btn {
+background: rgba(201,168,76,0.15);
+color: var(–gold);
+border: 1.5px solid var(–gold);
+}
+
+.info-btn:hover {
+background: rgba(201,168,76,0.25);
+}
+
+/* Gender toggle */
+.gender-toggle {
+display: inline-flex;
+gap: 0;
+border: 1.5px solid var(–gold);
+border-radius: 3px;
+overflow: hidden;
+background: rgba(201,168,76,0.05);
+}
+
+.gender-btn {
+padding: 0.6rem 1.2rem;
+border: none;
+background: transparent;
+font-family: ‘Crimson Pro’, serif;
+font-size: 0.95rem;
+cursor: pointer;
+color: var(–gold);
+transition: all 0.2s;
+letter-spacing: 0.04em;
+}
+
+.gender-btn:hover:not(.active) {
+background: rgba(201,168,76,0.1);
+}
+
+.gender-btn.active {
+background: var(–gold);
+color: var(–ink);
+font-weight: 600;
+}
+
+/* Result panel */
+.result-panel {
+position: fixed;
+bottom: -400px;
+left: 50%;
+transform: translateX(-50%);
+background: var(–ink);
+color: var(–cream);
+padding: 2rem;
+border-radius: 4px;
+text-align: center;
+box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+max-width: 90%;
+transition: bottom 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+z-index: 100;
+}
+
+.result-panel.show {
+bottom: 2rem;
+}
+
+.result-name {
+font-family: ‘Playfair Display’, serif;
+font-size: 2.5rem;
+color: var(–gold);
+margin-bottom: 0.5rem;
+}
+
+.result-date {
+font-size: 0.9rem;
+color: #aaa;
+letter-spacing: 0.05em;
+}
+
+/* Decorative elements */
+.lights {
+display: flex;
+gap: 0.5rem;
+justify-content: center;
+margin-bottom: 1.5rem;
+}
+
+.light {
+width: 10px;
+height: 10px;
+border-radius: 50%;
+background: #444;
+transition: all 0.2s;
+}
+
+.light.active {
+background: var(–gold);
+box-shadow: 0 0 10px var(–gold);
+}
+
+@media (max-width: 500px) {
+header { margin-bottom: 2rem; }
+h1 { font-size: 1.8rem; }
+.machine-outer { padding: 1.5rem; }
+.slot { width: 70px; height: 90px; }
+.slot-item { font-size: 1.5rem; height: 90px; }
+@keyframes spin-reel {
+to { transform: translateY(-90px); }
+}
+.slot-container { gap: 0.8rem; margin-bottom: 1rem; }
+}
+</style>
+
+</head>
+<body>
+
+<header>
+  <p class="subtitle">České jmeniny</p>
+  <h1>Glückrad <em>Jména</em></h1>
+  <p class="tagline">Otočte kolo a nechte osud vybrat jméno</p>
+</header>
+
+<div class="machine">
+  <div class="machine-outer">
+    <div class="lights" id="lights">
+      <div class="light"></div>
+      <div class="light"></div>
+      <div class="light"></div>
+    </div>
+
+```
+<div class="display">
+  <div class="slot-container">
+    <div class="slot" id="slot1">
+      <div class="slot-reel" id="reel1">
+        <div class="slot-item">A</div>
+      </div>
+      <div class="slot-window"></div>
+    </div>
+    <div class="slot" id="slot2">
+      <div class="slot-reel" id="reel2">
+        <div class="slot-item">A</div>
+      </div>
+      <div class="slot-window"></div>
+    </div>
+    <div class="slot" id="slot3">
+      <div class="slot-reel" id="reel3">
+        <div class="slot-item">A</div>
+      </div>
+      <div class="slot-window"></div>
+    </div>
+  </div>
+
+  <div class="info-box">
+    <div class="info-label">Vaše jméno</div>
+    <div class="info-value" id="current-name">Spin</div>
+  </div>
+</div>
+
+<div style="margin-bottom: 1.5rem;">
+  <div style="text-align: center; margin-bottom: 0.8rem;">
+    <div style="font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.5rem;">Filtr pohlaví</div>
+    <div class="gender-toggle">
+      <button class="gender-btn active" data-gender="all" onclick="setGender('all')">Všechna</button>
+      <button class="gender-btn" data-gender="m" onclick="setGender('m')">♂ Mužská</button>
+      <button class="gender-btn" data-gender="f" onclick="setGender('f')">♀ Ženská</button>
+    </div>
+  </div>
+</div>
+
+<div class="controls">
+  <button class="spin-btn" id="spin-btn" onclick="spinSlots()">🎰 OTOČIT</button>
+  <button class="info-btn" id="info-btn" onclick="showRandomName()" title="Rychlý výběr">❓</button>
+</div>
+```
+
+  </div>
+</div>
+
+<div class="result-panel" id="result-panel">
+  <div class="result-name" id="result-name"></div>
+  <div class="result-date" id="result-date"></div>
+</div>
+
+<script>
+// Czech calendar data
+const CZECH_CALENDAR = [
+  { month: "Leden", days: [
+    {d:1,n:"Nový rok",g:"mf"},{d:2,n:"Karina",g:"f"},{d:3,n:"Radmila",g:"f"},
+    {d:4,n:"Diana",g:"f"},{d:5,n:"Dalimil",g:"m"},{d:6,n:"Tři králové",g:"mf"},
+    {d:7,n:"Vilma",g:"f"},{d:8,n:"Čestmír",g:"m"},{d:9,n:"Vladan",g:"m"},
+    {d:10,n:"Břetislav",g:"m"},{d:11,n:"Bohdana",g:"f"},{d:12,n:"Pravoslav",g:"m"},
+    {d:13,n:"Edita",g:"f"},{d:14,n:"Radovan",g:"m"},{d:15,n:"Alice",g:"f"},
+    {d:16,n:"Ctirad",g:"m"},{d:17,n:"Drahoslav",g:"m"},{d:18,n:"Vladislav",g:"m"},
+    {d:19,n:"Doubravka",g:"f"},{d:20,n:"Ilona",g:"f"},{d:21,n:"Běla",g:"f"},
+    {d:22,n:"Slavomír",g:"m"},{d:23,n:"Zdenka",g:"f"},{d:24,n:"Milena",g:"f"},
+    {d:25,n:"Miloš",g:"m"},{d:26,n:"Lada",g:"mf"},{d:27,n:"Ingrid",g:"f"},
+    {d:28,n:"Otýlie",g:"f"},{d:29,n:"Zdislava",g:"f"},{d:30,n:"Robin",g:"m"},
+    {d:31,n:"Marika",g:"f"}
+  ]},
+  { month: "Únor", days: [
+    {d:1,n:"Hynek",g:"m"},{d:2,n:"Nela",g:"f"},{d:3,n:"Blažej",g:"m"},
+    {d:4,n:"Jarmila",g:"f"},{d:5,n:"Dobromila",g:"f"},{d:6,n:"Veronika",g:"f"},
+    {d:7,n:"Vanda",g:"f"},{d:8,n:"Milada",g:"f"},{d:9,n:"Apolena",g:"f"},
+    {d:10,n:"Mojmír",g:"m"},{d:11,n:"Božena",g:"f"},{d:12,n:"Slavěna",g:"f"},
+    {d:13,n:"Věnceslava",g:"f"},{d:14,n:"Valentýn",g:"m"},{d:15,n:"Jiřina",g:"f"},
+    {d:16,n:"Ljuba",g:"f"},{d:17,n:"Miloslava",g:"f"},{d:18,n:"Gizela",g:"f"},
+    {d:19,n:"Patrik",g:"m"},{d:20,n:"Oldřich",g:"m"},{d:21,n:"Lenka",g:"f"},
+    {d:22,n:"Petr",g:"m"},{d:23,n:"Svatopluk",g:"m"},{d:24,n:"Matěj",g:"m"},
+    {d:25,n:"Liliana",g:"f"},{d:26,n:"Dorota",g:"f"},{d:27,n:"Alexandr",g:"m"},
+    {d:28,n:"Lumír",g:"m"}
+  ]},
+  { month: "Březen", days: [
+    {d:1,n:"Albín",g:"m"},{d:2,n:"Anežka",g:"f"},{d:3,n:"Kamil",g:"m"},
+    {d:4,n:"Stela",g:"f"},{d:5,n:"Kazimír",g:"m"},{d:6,n:"Miroslav",g:"m"},
+    {d:7,n:"Tomáš",g:"m"},{d:8,n:"Gabriela",g:"f"},{d:9,n:"Františka",g:"f"},
+    {d:10,n:"Viktorie",g:"f"},{d:11,n:"Anděla",g:"f"},{d:12,n:"Řehoř",g:"m"},
+    {d:13,n:"Růžena",g:"f"},{d:14,n:"Rút",g:"f"},{d:15,n:"Ida",g:"f"},
+    {d:16,n:"Herbert",g:"m"},{d:17,n:"Vlastimil",g:"m"},{d:18,n:"Eduard",g:"m"},
+    {d:19,n:"Josef",g:"m"},{d:20,n:"Světlana",g:"f"},{d:21,n:"Radek",g:"m"},
+    {d:22,n:"Leona",g:"f"},{d:23,n:"Ivona",g:"f"},{d:24,n:"Gabriel",g:"m"},
+    {d:25,n:"Marián",g:"m"},{d:26,n:"Emanuel",g:"m"},{d:27,n:"Dita",g:"f"},
+    {d:28,n:"Soňa",g:"f"},{d:29,n:"Taťána",g:"f"},{d:30,n:"Arnošt",g:"m"},
+    {d:31,n:"Kvido",g:"m"}
+  ]},
+  { month: "Duben", days: [
+    {d:1,n:"Hugo",g:"m"},{d:2,n:"Erika",g:"f"},{d:3,n:"Richard",g:"m"},
+    {d:4,n:"Ivana",g:"f"},{d:5,n:"Miroslava",g:"f"},{d:6,n:"Vendula",g:"f"},
+    {d:7,n:"Heřman",g:"m"},{d:8,n:"Ema",g:"f"},{d:9,n:"Dušan",g:"m"},
+    {d:10,n:"Dáša",g:"f"},{d:11,n:"Izabela",g:"f"},{d:12,n:"Julius",g:"m"},
+    {d:13,n:"Aleš",g:"m"},{d:14,n:"Vincenc",g:"m"},{d:15,n:"Anastázie",g:"f"},
+    {d:16,n:"Irena",g:"f"},{d:17,n:"Rudolf",g:"m"},{d:18,n:"Valerie",g:"f"},
+    {d:19,n:"Rostislav",g:"m"},{d:20,n:"Marcela",g:"f"},{d:21,n:"Alexandra",g:"f"},
+    {d:22,n:"Evžénie",g:"f"},{d:23,n:"Vojtěch",g:"m"},{d:24,n:"Jiří",g:"m"},
+    {d:25,n:"Marek",g:"m"},{d:26,n:"Oto",g:"m"},{d:27,n:"Jaroslava",g:"f"},
+    {d:28,n:"Vlastislav",g:"m"},{d:29,n:"Robert",g:"m"},{d:30,n:"Blahoslav",g:"m"}
+  ]},
+  { month: "Květen", days: [
+    {d:1,n:"Svátek práce",g:"mf"},{d:2,n:"Zikmund",g:"m"},{d:3,n:"Alexej",g:"m"},
+    {d:4,n:"Květoslav",g:"m"},{d:5,n:"Klaudie",g:"f"},{d:6,n:"Radoslav",g:"m"},
+    {d:7,n:"Stanislav",g:"m"},{d:8,n:"Den vítězství",g:"mf"},{d:9,n:"Ctibor",g:"m"},
+    {d:10,n:"Blažena",g:"f"},{d:11,n:"Svatava",g:"f"},{d:12,n:"Pankrác",g:"m"},
+    {d:13,n:"Servác",g:"m"},{d:14,n:"Bonifác",g:"m"},{d:15,n:"Žofie",g:"f"},
+    {d:16,n:"Přemysl",g:"m"},{d:17,n:"Aneta",g:"f"},{d:18,n:"Nataša",g:"f"},
+    {d:19,n:"Ivo",g:"m"},{d:20,n:"Zbyšek",g:"m"},{d:21,n:"Monika",g:"f"},
+    {d:22,n:"Emil",g:"m"},{d:23,n:"Vladimír",g:"m"},{d:24,n:"Jana",g:"f"},
+    {d:25,n:"Viola",g:"f"},{d:26,n:"Filip",g:"m"},{d:27,n:"Valdemar",g:"m"},
+    {d:28,n:"Vilém",g:"m"},{d:29,n:"Maxmilián",g:"m"},{d:30,n:"Ferdinand",g:"m"},
+    {d:31,n:"Kamila",g:"f"}
+  ]},
+  { month: "Červen", days: [
+    {d:1,n:"Laura",g:"f"},{d:2,n:"Jarmil",g:"m"},{d:3,n:"Tamara",g:"f"},
+    {d:4,n:"Dalibor",g:"m"},{d:5,n:"Dobroslav",g:"m"},{d:6,n:"Norbert",g:"m"},
+    {d:7,n:"Iveta",g:"f"},{d:8,n:"Medard",g:"m"},{d:9,n:"Stanislava",g:"f"},
+    {d:10,n:"Gita",g:"f"},{d:11,n:"Bruno",g:"m"},{d:12,n:"Antonie",g:"f"},
+    {d:13,n:"Antonín",g:"m"},{d:14,n:"Roland",g:"m"},{d:15,n:"Vít",g:"m"},
+    {d:16,n:"Zbyněk",g:"m"},{d:17,n:"Adolf",g:"m"},{d:18,n:"Milan",g:"m"},
+    {d:19,n:"Leoš",g:"m"},{d:20,n:"Květa",g:"f"},{d:21,n:"Alois",g:"m"},
+    {d:22,n:"Pavla",g:"f"},{d:23,n:"Zdeněk",g:"m"},{d:24,n:"Jan",g:"m"},
+    {d:25,n:"Ivan",g:"m"},{d:26,n:"Adriana",g:"f"},{d:27,n:"Ladislav",g:"m"},
+    {d:28,n:"Lubomír",g:"m"},{d:29,n:"Petr",g:"m"},{d:30,n:"Pavel",g:"m"}
+  ]},
+  { month: "Červenec", days: [
+    {d:1,n:"Jaroslava",g:"f"},{d:2,n:"Patricie",g:"f"},{d:3,n:"Radomír",g:"m"},
+    {d:4,n:"Prokop",g:"m"},{d:5,n:"Cyril",g:"m"},{d:6,n:"Jan Hus",g:"m"},
+    {d:7,n:"Bohuslava",g:"f"},{d:8,n:"Nora",g:"f"},{d:9,n:"Drahomíra",g:"f"},
+    {d:10,n:"Libuše",g:"f"},{d:11,n:"Olga",g:"f"},{d:12,n:"Bořek",g:"m"},
+    {d:13,n:"Markéta",g:"f"},{d:14,n:"Karolína",g:"f"},{d:15,n:"Jindřich",g:"m"},
+    {d:16,n:"Luboš",g:"m"},{d:17,n:"Martina",g:"f"},{d:18,n:"Drahomír",g:"m"},
+    {d:19,n:"Čeněk",g:"m"},{d:20,n:"Ilja",g:"m"},{d:21,n:"Vítězslav",g:"m"},
+    {d:22,n:"Magdaléna",g:"f"},{d:23,n:"Libor",g:"m"},{d:24,n:"Kristýna",g:"f"},
+    {d:25,n:"Jakub",g:"m"},{d:26,n:"Anna",g:"f"},{d:27,n:"Božena",g:"f"},
+    {d:28,n:"Viktor",g:"m"},{d:29,n:"Marta",g:"f"},{d:30,n:"Bořivoj",g:"m"},
+    {d:31,n:"Ignác",g:"m"}
+  ]},
+  { month: "Srpen", days: [
+    {d:1,n:"Oskar",g:"m"},{d:2,n:"Gustav",g:"m"},{d:3,n:"Miluše",g:"f"},
+    {d:4,n:"Dominik",g:"m"},{d:5,n:"Kristián",g:"m"},{d:6,n:"Oldřiška",g:"f"},
+    {d:7,n:"Lada",g:"mf"},{d:8,n:"Soběslav",g:"m"},{d:9,n:"Roman",g:"m"},
+    {d:10,n:"Vavřinec",g:"m"},{d:11,n:"Zuzana",g:"f"},{d:12,n:"Klára",g:"f"},
+    {d:13,n:"Alena",g:"f"},{d:14,n:"Arnošt",g:"m"},{d:15,n:"Hana",g:"f"},
+    {d:16,n:"Jáchym",g:"m"},{d:17,n:"Petra",g:"f"},{d:18,n:"Helena",g:"f"},
+    {d:19,n:"Ludvík",g:"m"},{d:20,n:"Bernard",g:"m"},{d:21,n:"Johana",g:"f"},
+    {d:22,n:"Bohuslav",g:"m"},{d:23,n:"Sandra",g:"f"},{d:24,n:"Bartoloměj",g:"m"},
+    {d:25,n:"Radim",g:"m"},{d:26,n:"Luděk",g:"m"},{d:27,n:"Otakar",g:"m"},
+    {d:28,n:"Augustýn",g:"m"},{d:29,n:"Evelína",g:"f"},{d:30,n:"Vladěna",g:"f"},
+    {d:31,n:"Pavlína",g:"f"}
+  ]},
+  { month: "Září", days: [
+    {d:1,n:"Linda",g:"f"},{d:2,n:"Adéla",g:"f"},{d:3,n:"Bronislav",g:"m"},
+    {d:4,n:"Jindřiška",g:"f"},{d:5,n:"Boris",g:"m"},{d:6,n:"Boleslav",g:"m"},
+    {d:7,n:"Regína",g:"f"},{d:8,n:"Mariana",g:"f"},{d:9,n:"Oleg",g:"m"},
+    {d:10,n:"Irma",g:"f"},{d:11,n:"Šimon",g:"m"},{d:12,n:"Lubor",g:"m"},
+    {d:13,n:"Luboslava",g:"f"},{d:14,n:"Renáta",g:"f"},{d:15,n:"Jolana",g:"f"},
+    {d:16,n:"Ludmila",g:"f"},{d:17,n:"Naďa",g:"f"},{d:18,n:"Václav",g:"m"},
+    {d:19,n:"Zoja",g:"f"},{d:20,n:"Oľga",g:"f"},{d:21,n:"Matúš",g:"m"},
+    {d:22,n:"Marta",g:"f"},{d:23,n:"Bohdan",g:"m"},{d:24,n:"Jaromír",g:"m"},
+    {d:25,n:"Irina",g:"f"},{d:26,n:"Zlata",g:"f"},{d:27,n:"Michaela",g:"f"},
+    {d:28,n:"Václav",g:"m"},{d:29,n:"Michal",g:"m"},{d:30,n:"Jeremiáš",g:"m"}
+  ]},
+  { month: "Říjen", days: [
+    {d:1,n:"Igor",g:"m"},{d:2,n:"Římský kníže",g:"mf"},{d:3,n:"Bohumil",g:"m"},
+    {d:4,n:"František",g:"m"},{d:5,n:"Makarius",g:"m"},{d:6,n:"Hanuš",g:"m"},
+    {d:7,n:"Justína",g:"f"},{d:8,n:"Věra",g:"f"},{d:9,n:"Dionýz",g:"m"},
+    {d:10,n:"Marina",g:"f"},{d:11,n:"Břetislav",g:"m"},{d:12,n:"Maximilián",g:"m"},
+    {d:13,n:"Renata",g:"f"},{d:14,n:"Agáta",g:"f"},{d:15,n:"Tereza",g:"f"},
+    {d:16,n:"Havel",g:"m"},{d:17,n:"Hedvika",g:"f"},{d:18,n:"Lukáš",g:"m"},
+    {d:19,n:"Michaela",g:"f"},{d:20,n:"Vendelín",g:"m"},{d:21,n:"Brigita",g:"f"},
+    {d:22,n:"Salomea",g:"f"},{d:23,n:"Ondřej",g:"m"},{d:24,n:"Nina",g:"f"},
+    {d:25,n:"Krišpin",g:"m"},{d:26,n:"Evarist",g:"m"},{d:27,n:"Šalamoun",g:"m"},
+    {d:28,n:"Alfréd",g:"m"},{d:29,n:"Svatoslav",g:"m"},{d:30,n:"Marcela",g:"f"},
+    {d:31,n:"Alžběta",g:"f"}
+  ]},
+  { month: "Listopad", days: [
+    {d:1,n:"Všech svatých",g:"mf"},{d:2,n:"Záhrada",g:"f"},{d:3,n:"Hubert",g:"m"},
+    {d:4,n:"Časlav",g:"m"},{d:5,n:"Svatoslav",g:"m"},{d:6,n:"Leonard",g:"m"},
+    {d:7,n:"Řehoř",g:"m"},{d:8,n:"Klaudius",g:"m"},{d:9,n:"Theodosius",g:"m"},
+    {d:10,n:"Evžen",g:"m"},{d:11,n:"Martin",g:"m"},{d:12,n:"Benedikt",g:"m"},
+    {d:13,n:"Václav",g:"m"},{d:14,n:"Gertruda",g:"f"},{d:15,n:"Leopold",g:"m"},
+    {d:16,n:"Otmar",g:"m"},{d:17,n:"Alžběta",g:"f"},{d:18,n:"Romana",g:"f"},
+    {d:19,n:"Alžběta",g:"f"},{d:20,n:"Ema",g:"f"},{d:21,n:"Konsantin",g:"m"},
+    {d:22,n:"Cecílie",g:"f"},{d:23,n:"Klement",g:"m"},{d:24,n:"Flóra",g:"f"},
+    {d:25,n:"Kateřina",g:"f"},{d:26,n:"Václav",g:"m"},{d:27,n:"Vojtěch",g:"m"},
+    {d:28,n:"Jakub",g:"m"},{d:29,n:"Zosie",g:"f"},{d:30,n:"Ondřej",g:"m"}
+  ]},
+  { month: "Prosinec", days: [
+    {d:1,n:"Barbora",g:"f"},{d:2,n:"Incunabula",g:"mf"},{d:3,n:"František",g:"m"},
+    {d:4,n:"Barbora",g:"f"},{d:5,n:"Václav",g:"m"},{d:6,n:"Mikuláš",g:"m"},
+    {d:7,n:"Amálie",g:"f"},{d:8,n:"Květoslava",g:"f"},{d:9,n:"Václav",g:"m"},
+    {d:10,n:"Václav",g:"m"},{d:11,n:"Václav",g:"m"},{d:12,n:"Lucie",g:"f"},
+    {d:13,n:"Lucia",g:"f"},{d:14,n:"Bohumila",g:"f"},{d:15,n:"Václav",g:"m"},
+    {d:16,n:"Albina",g:"f"},{d:17,n:"Daniel",g:"m"},{d:18,n:"Milena",g:"f"},
+    {d:19,n:"Vladimír",g:"m"},{d:20,n:"Jarolím",g:"m"},{d:21,n:"Tamara",g:"f"},
+    {d:22,n:"Šimon",g:"m"},{d:23,n:"Vlasta",g:"f"},{d:24,n:"Štěpán",g:"m"},
+    {d:25,n:"Vánoce",g:"mf"},{d:26,n:"Štěpán",g:"m"},{d:27,n:"Bohumil",g:"m"},
+    {d:28,n:"Neviňátka",g:"mf"},{d:29,n:"Travian",g:"m"},{d:30,n:"David",g:"m"},
+    {d:31,n:"Silvester",g:"m"}
+  ]}
+];
+
+// Flatten all names
+let allNames = [];
+CZECH_CALENDAR.forEach(month => {
+  month.days.forEach(day => {
+    allNames.push({ ...day, month: month.month });
+  });
+});
+
+let isSpinning = false;
+let selectedName = null;
+let currentGender = 'all';
+
+function getRandomName() {
+  const filteredNames = allNames.filter(name => {
+    if (currentGender === 'all') return true;
+    return name.g.includes(currentGender);
+  });
+  return filteredNames[Math.floor(Math.random() * filteredNames.length)];
+}
+
+function setGender(gender) {
+  currentGender = gender;
+  
+  // Aktualizace tlačítek
+  document.querySelectorAll('.gender-btn').forEach(btn => {
+    btn.classList.remove('active');
+    if (btn.dataset.gender === gender) {
+      btn.classList.add('active');
+    }
+  });
+}
+
+function displayName(name) {
+  document.getElementById('current-name').textContent = name.n;
+}
+
+function spinSlots() {
+  if (isSpinning) return;
+  isSpinning = true;
+
+  const spinBtn = document.getElementById('spin-btn');
+  spinBtn.disabled = true;
+
+  // Hide previous result
+  document.getElementById('result-panel').classList.remove('show');
+
+  // Start spinning animation
+  const slots = [1, 2, 3];
+  const spinDurations = [1.5, 2, 2.5];
+  
+  slots.forEach((slotNum, idx) => {
+    const slot = document.getElementById(`slot${slotNum}`);
+    slot.classList.add('spinning');
+    
+    // Flash lights
+    const lights = document.querySelectorAll('.light');
+    lights[idx].classList.add('active');
+  });
+
+  // Flash lights
+  let lightToggle = 0;
+  const lightInterval = setInterval(() => {
+    document.querySelectorAll('.light').forEach(light => {
+      light.classList.toggle('active');
+    });
+  }, 150);
+
+  // Get random name
+  const resultName = getRandomName();
+  selectedName = resultName;
+
+  // Stop spinning after different durations
+  setTimeout(() => {
+    document.getElementById('slot1').classList.remove('spinning');
+    populateSlot(1, resultName.n.charAt(0));
+  }, spinDurations[0] * 1000);
+
+  setTimeout(() => {
+    document.getElementById('slot2').classList.remove('spinning');
+    populateSlot(2, resultName.n.charAt(Math.min(1, resultName.n.length - 1)));
+  }, spinDurations[1] * 1000);
+
+  setTimeout(() => {
+    document.getElementById('slot3').classList.remove('spinning');
+    populateSlot(3, resultName.n.charAt(Math.min(2, resultName.n.length - 1)));
+    
+    clearInterval(lightInterval);
+    document.querySelectorAll('.light').forEach(light => {
+      light.classList.remove('active');
+    });
+
+    // Display result
+    displayName(resultName);
+    showResult(resultName);
+
+    isSpinning = false;
+    spinBtn.disabled = false;
+  }, spinDurations[2] * 1000);
+}
+
+function populateSlot(slotNum, char) {
+  const reel = document.getElementById(`reel${slotNum}`);
+  reel.style.transform = 'translateY(0)';
+  
+  // Create new item
+  const item = document.createElement('div');
+  item.className = 'slot-item';
+  item.textContent = char;
+  reel.innerHTML = '';
+  reel.appendChild(item);
+}
+
+function showResult(name) {
+  setTimeout(() => {
+    const resultPanel = document.getElementById('result-panel');
+    document.getElementById('result-name').textContent = name.n;
+    document.getElementById('result-date').textContent = `${name.d}. ${name.month}`;
+    resultPanel.classList.add('show');
+  }, 300);
+}
+
+function showRandomName() {
+  if (isSpinning) return;
+  
+  // Quick instant result without animation
+  const resultName = getRandomName();
+  selectedName = resultName;
+  displayName(resultName);
+  
+  // Reset slots to show name
+  populateSlot(1, resultName.n.charAt(0));
+  populateSlot(2, resultName.n.charAt(Math.min(1, resultName.n.length - 1)));
+  populateSlot(3, resultName.n.charAt(Math.min(2, resultName.n.length - 1)));
+  
+  showResult(resultName);
+}
+
+// Initialize
+displayName(getRandomName());
+</script>
+
+</body>
+</html>
